@@ -521,10 +521,6 @@ PAGES.home = function(){
       '<div class="card"><h3>Publication fees</h3><p style="color:var(--muted)">Charges vary by article type. Authors are asked to confirm the current charge with the editorial office before submitting.</p><p style="margin:0"><a href="fees/"><strong>Publication Fee</strong></a></p></div>'+
     '</div></div>'+
 
-    '<div class="section"><h2>Editorial leadership</h2>'+
-    '<div class="card" style="padding-top:8px;padding-bottom:8px">'+PEOPLE.map(personHTML).join('')+'</div>'+
-    '<p style="margin-top:12px"><a href="board/"><strong>Full Editorial Board</strong></a></p></div>'+
-
     '<div class="section"><h2>Subject areas</h2>'+scopeLists()+
     '<p style="margin-top:14px"><a href="aims/"><strong>Full Aims &amp; Scope</strong></a></p></div>'+
   '</div>'+
@@ -589,7 +585,6 @@ PAGES.board=function(){
   '<h1>Editorial Board</h1>'+
   '<p class="lede">The Editorial Board is responsible for the journal’s scientific quality, peer-review standards and editorial direction.</p>'+
   '<div class="layout"><div>'+
-  '<h2>Editorial leadership</h2>'+
   '<div class="card" style="padding-top:8px;padding-bottom:8px">'+PEOPLE.map(personHTML).join('')+'</div>'+
   '<div class="section"><h2>Editorial responsibilities</h2><div class="card"><ul class="ticks">'+
     '<li>Fair, unbiased assessment of manuscripts on scientific merit</li>'+
@@ -741,7 +736,7 @@ var POLICIES = [
  {slug:"transparency", title:"Principles of Transparency and Best Practice",
   short:"How the journal identifies itself, its ownership, fees and peer review — openly and accurately.",
   body:[["Journal identity","Benzene Research Journal is published by the Benzene Research Center and covers all areas of health science and life science. Its title, publisher, frequency (three issues per year), peer-review model (double-anonymized) and open-access status are stated on the Journal Information page."],
-        ["Editorial transparency","Editorial leadership is published on the Editorial Board page."],
+        ["Editorial transparency","Members of the Editorial Board are listed on the Editorial Board page."],
         ["Fees","Article processing charges are listed by article type; authors are asked to confirm the current charge with the editorial office before submission."]]},
  {slug:"open-access", title:"Open Access Information and Policy",
   short:"All articles are free to read and download immediately on publication.",
@@ -973,7 +968,7 @@ PAGES["article-format"]=function(){
 var SEARCH_INDEX = [
  ["Journal Information","info","About","Publisher, frequency, peer review and access model."],
  ["Aims & Scope","aims","About","Health sciences and life sciences subject areas."],
- ["Editorial Board","board","About","Editorial leadership and responsibilities."],
+ ["Editorial Board","board","About","Editorial Board members and responsibilities."],
  ["Contact","contact","About","Journal and publisher."],
  ["Guide for Authors","guide","Publish","Article types, formatting, reporting guidelines, references, template."],
  ["Publication Fee","fees","Publish","Article processing charges by article type."],
@@ -1383,14 +1378,26 @@ function bindPage(page){
         return (!query || query.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;})) &&
                (!section || r[2] === section);
       });
-      document.getElementById("searchMeta").textContent =
-        results.length + (results.length===1 ? " result" : " results") +
-        (query ? " for “"+q.value.trim()+"”" : "");
-      document.getElementById("searchResults").innerHTML = results.length
-        ? results.map(function(r){
-            return '<div class="result"><p class="rtype">'+r[2]+'</p><h3><a href="'+r[1]+'/">'+r[0]+'</a></h3><p>'+r[3]+'</p></div>';
-          }).join('')
-        : emptyState("No results","No pages match that search. Try different keywords, or browse the Guide for Authors and Ethics & Policies.",'<a class="btn btn-outline" href="guide/">Guide for Authors</a>');
+      /* Query text is only ever assigned via textContent, never parsed as HTML. */
+      var meta = document.getElementById("searchMeta");
+      meta.textContent = results.length + (results.length===1 ? " result" : " results");
+      if(query) meta.appendChild(document.createTextNode(" for “"+q.value.trim()+"”"));
+      var box = document.getElementById("searchResults");
+      box.textContent = "";
+      if(!results.length){
+        box.innerHTML = emptyState("No results","No pages match that search. Try different keywords, or browse the Guide for Authors and Ethics & Policies.",'<a class="btn btn-outline" href="guide/">Guide for Authors</a>');
+      } else {
+        results.forEach(function(r){
+          var card = document.createElement("div"); card.className = "result";
+          var type = document.createElement("p"); type.className = "rtype"; type.textContent = r[2];
+          var heading = document.createElement("h3");
+          var link = document.createElement("a"); link.href = r[1]+"/"; link.textContent = r[0];
+          heading.appendChild(link);
+          var desc = document.createElement("p"); desc.textContent = r[3];
+          card.appendChild(type); card.appendChild(heading); card.appendChild(desc);
+          box.appendChild(card);
+        });
+      }
     }
     searchForm.addEventListener("submit", function(e){ e.preventDefault(); reflectSearchURL(); runSearch(); });
     document.getElementById("fSection").addEventListener("change", function(){ reflectSearchURL(); runSearch(); });
